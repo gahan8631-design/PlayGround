@@ -4,10 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
   <title>Apex GP</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23090b10'/%3E%3Cpath d='M12 44h40l-7-18H19z' fill='%23ff3b30'/%3E%3Ccircle cx='23' cy='47' r='6' fill='%23fff'/%3E%3Ccircle cx='43' cy='47' r='6' fill='%23fff'/%3E%3C/svg%3E" />
   <style>
     :html, body { height: 100%; }
     * { box-sizing: border-box; }
-    body { margin:0; overflow:hidden; background:#090b10; color:#f5f7fb; font-family:Arial,Helvetica,sans-serif; }
+    html, body { height:100%; min-height:100%; }
+    body { margin:0; overflow:hidden; background:#090b10; color:#f5f7fb; font-family:Arial,Helvetica,sans-serif; opacity:1; visibility:visible; }
     canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
     .hud { position:absolute; inset:0; pointer-events:none; }
     .topbar { position:absolute; left:22px; right:22px; top:18px; display:flex; justify-content:space-between; align-items:flex-start; }
@@ -60,7 +62,7 @@
 (() => {
 const canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
 const map=document.getElementById('map'), mctx=map.getContext('2d');
-let W,H,DPR=1, last=0, time=0, state='menu', countdown=0;
+let W=innerWidth||1280,H=innerHeight||720,DPR=1, last=0, time=0, state='menu', countdown=0;
 const keys={};
 const track={ cx:0, cy:0, scale:1, points:[] };
 const racers=[];
@@ -77,11 +79,11 @@ function buildTrack(){
 }
 function resetRace(){
   racers.length=0;
-  names.forEach((name,i)=>racers.push({name,progress:.01-i*.003,speed:155+Math.random()*18,offset:(i%2?1:-1)*(7+i*2),lap:1,color:i===0?'#ff2f27':'#3a74d7'}));
+  names.forEach((name,i)=>racers.push({name,progress:.01+i*.003,speed:155+Math.random()*18,offset:(i%2?1:-1)*(7+i*2),lap:1,color:i===0?'#ff2f27':'#3a74d7'}));
   player.x=finishLine.x||W*.54; player.y=finishLine.y||H*.82; player.a=-Math.PI/2; player.v=0; player.lap=1; player.progress=0; player.crash=0;
 }
 
-function nearestPoint(x,y){let best=0,bd=1e9; for(let i=0;i<track.points.length;i++){let p=track.points[i],d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;best=i}} return {i,d:Math.sqrt(bd),p:track.points[best]};}
+function nearestPoint(x,y){let best=0,bd=1e9; for(let i=0;i<track.points.length;i++){let p=track.points[i],d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;best=i}} return {i:best,d:Math.sqrt(bd),p:track.points[best]};}
 function roadInfo(x,y){let n=nearestPoint(x,y),p=n.p,a=n.i,prev=track.points[(a-1+track.points.length)%track.points.length],next=track.points[(a+1)%track.points.length];let tx=next.x-prev.x,ty=next.y-prev.y,t=Math.atan2(ty,tx);let px=p.x-x,py=p.y-y;let side=(px*Math.cos(t+Math.PI/2)+py*Math.sin(t+Math.PI/2));return {near:n,angle:t,width:70,side};}
 
 function start(){document.getElementById('start').style.display='none'; resetRace(); state='count'; countdown=3.8; time=0;}
